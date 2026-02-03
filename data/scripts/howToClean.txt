@@ -1,0 +1,12 @@
+Delete Customer id
+change the yes and no's to 1's and 0's in these varaibles:
+Partner
+Dependents
+MultipleLines
+OnlineSecurity (for this one nos even fo rthe No internet service)
+DeviceProtection
+TechSupport
+StreamingTV
+StreamingMovies
+PaperlessBilling
+Churn
