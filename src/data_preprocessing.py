@@ -5,7 +5,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 
-def load_data_preprocessed(subset_size=1000, random_state=42, test_size=0.40, cv=False, cv_test_size=0.50, encoding=False, encoding_type="one_hot_encoding"):
+def load_data_preprocessed(subset_size=1000, random_state=42, test_size=0.40, cv=False, cv_test_size=0.50, encoding=False, encoding_type="one_hot_encoding", scaling=True):
     # Load the data
     df = load_data(r'data/processed/customer_churn.csv')
 
@@ -43,11 +43,11 @@ def load_data_preprocessed(subset_size=1000, random_state=42, test_size=0.40, cv
 
     # Manage encoding
     if encoding:
-        data = encode(data, encoding_type, cv)
+        data = encode(data, encoding_type, cv, scaling)
 
     return data
     
-def encode(data, encoding_type, cv):
+def encode(data, encoding_type, cv, scaling):
     
     # Split the data
     if len(data) == 4:
@@ -59,10 +59,13 @@ def encode(data, encoding_type, cv):
     numerical_features, categorical_features = get_features()
 
     # Make the transformers
-    numerical_transformer = Pipeline(steps=[
-        ('imputer', SimpleImputer(strategy='median')),
-        ('scaler', StandardScaler())
-    ])
+    if scaling:
+        numerical_transformer = Pipeline(steps=[
+            ('imputer', SimpleImputer(strategy='median')),
+            ('scaler', StandardScaler())
+        ])
+    else:
+        numerical_transformer = "passthrough"
 
     if encoding_type == 'one_hot_encoding':
         categorical_transformer = Pipeline(steps=[
