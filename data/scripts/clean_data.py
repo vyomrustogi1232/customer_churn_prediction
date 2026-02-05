@@ -18,15 +18,17 @@ columns = [
     'Partner',
     'PhoneService',
     'OnlineBackup',
-
+    'gender'
 ]
 
 # Chang the yes and the no's to binary values
 for feature in columns:
-    df[feature] = df[feature].map({'Yes': 1, 'No': 0, 'No internet service': 0, 'No phone service':0})
+    df[feature] = df[feature].map({'Yes': 1, 'No': 0, 'No internet service': 0, 'No phone service':0, 'Male':0, 'Female':1})
 
 # Fix total charges
 df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
+
+
 
 # Remove the customerID feature because it doesnt help with prediction
 df = df.drop('customerID', axis=1)
