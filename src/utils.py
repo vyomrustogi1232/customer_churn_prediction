@@ -15,3 +15,9 @@ def get_features():
 
     # Return the lists
     return numerical_features, categorical_features
+
+def get_params():
+    L2_LAMBDA = 0.01
+    RANDOM_SEED = 42
+
+    return L2_LAMBDA, RANDOM_SEED
