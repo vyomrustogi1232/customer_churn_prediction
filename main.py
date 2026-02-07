@@ -1,8 +1,10 @@
 from src.data_preprocessing import load_data_preprocessed
-from src.models import create_logistic_pipeline, create_decision_tree_pipeine, create_random_forest_pipeline, create_xgboost_pipeline, create_neural_network
+from src.models import create_logistic_pipeline, create_decision_tree_pipeine, create_random_forest_pipeline, create_xgboost_pipeline, create_neural_network, create_ensemble_models
 from src.utils import get_params
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
-from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score, accuracy_score
+from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score, accuracy_score, precision_score, recall_score, f1_score
+from sklearn.ensemble import VotingClassifier, StackingClassifier
 from tensorflow.keras.callbacks import EarlyStopping #type:ignore
 from tensorflow.math import sigmoid #type: ignore
 import numpy as np
@@ -335,5 +337,94 @@ def neural_networks():
     # Return
     return best_model, best_hp, test_acc
 
+def ensemble():
+
+    # Load the data
+    X_train, X_test, y_train, y_test = load_data_preprocessed(
+        subset_size=7000,
+        test_size=0.20,
+        encoding=True,
+        encoding_type='one_hot_encoding'
+    )
+
+    # Create the models with the tuner hyperparameters
+    model_dict = create_ensemble_models()
+
+    # Ensemble 1 the voting classifier
+    voting_ensemble_equal = VotingClassifier(
+        estimators=[
+            ('logreg', model_dict['Logistic Regression']),
+            ('dt', model_dict['Decision Tree']),
+            ('rf', model_dict['Random Forest']),
+            ('xgb', model_dict['XGBoost'])
+        ],
+        voting='soft',
+        n_jobs=-1
+    )
+
+    # Train and print the metrics
+    voting_ensemble_equal.fit(X_train, y_train)
+    test_pred_voting = voting_ensemble_equal.predict(X_test)
+
+    print("\nVoting Ensemble (Equal Weights) Results:")
+    print(f"Accuracy: {accuracy_score(y_test, test_pred_voting)}")
+    print(f"Precision: {precision_score(y_test, test_pred_voting)}")
+    print(f"Recall: {recall_score(y_test, test_pred_voting)}")
+    print(f"F1-Score: {f1_score(y_test, test_pred_voting)}")
+    print(f"\nConfusion Matrix:")
+    print(confusion_matrix(y_test, test_pred_voting))
+    print()
+
+    # Ensemble 2 the voting weighted classifier
+    voting_ensemble_weighted = VotingClassifier(
+        estimators=[
+            ('logreg', model_dict['Logistic Regression']),
+            ('dt', model_dict['Decision Tree']),
+            ('rf', model_dict['Random Forest']),
+            ('xgb', model_dict['XGBoost'])
+        ],
+        voting='soft',
+        weights=[1, 1, 2, 2],
+        n_jobs=-1
+    )
+
+    # Train and print the metrics of the ensemble
+    voting_ensemble_weighted.fit(X_train, y_train)
+    test_pred_voting_weighted = voting_ensemble_weighted.predict(X_test)
+
+    print("\nVoting Ensemble (Weighted) Results:")
+    print(f"Accuracy: {accuracy_score(y_test, test_pred_voting_weighted)}")
+    print(f"Precision: {precision_score(y_test, test_pred_voting_weighted)}")
+    print(f"Recall: {recall_score(y_test, test_pred_voting_weighted)}")
+    print(f"F1-Score: {f1_score(y_test, test_pred_voting_weighted)}")
+    print(f"\nConfusion Matrix:")
+    print(confusion_matrix(y_test, test_pred_voting_weighted))
+    print()
+
+    # Ensemble 3 stacking classifier
+    stacking_ensemble = StackingClassifier(
+        estimators=[
+            ('logreg', model_dict['Logistic Regression']),
+            ('dt', model_dict['Decision Tree']),
+            ('rf', model_dict['Random Forest']),
+            ('xgb', model_dict['XGBoost'])
+        ],
+        final_estimator=LogisticRegression(random_state=42, class_weight='balanced'),
+        cv=5,
+        n_jobs=-1
+    )
+
+    # Train and print the metrics of the ensemble
+    stacking_ensemble.fit(X_train, y_train)
+    test_pred_stacking_ensemble = stacking_ensemble.predict(X_test)
+
+    print("\nStacking Ensemble) Results:")
+    print(f"Accuracy: {accuracy_score(y_test, test_pred_stacking_ensemble)}")
+    print(f"Precision: {precision_score(y_test, test_pred_stacking_ensemble)}")
+    print(f"Recall: {recall_score(y_test, test_pred_stacking_ensemble)}")
+    print(f"F1-Score: {f1_score(y_test, test_pred_stacking_ensemble)}")
+    print(f"\nConfusion Matrix:")
+    print(confusion_matrix(y_test, test_pred_stacking_ensemble))
+
 if __name__ == "__main__":
-    best_model, best_hp, test_acc = neural_networks()
+    best_model = ensemble()

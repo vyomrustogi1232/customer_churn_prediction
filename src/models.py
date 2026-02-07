@@ -3,8 +3,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import f1_score, accuracy_score, precision_score, recall_score
 from xgboost import XGBClassifier
 from src.utils import get_params
+from src.data_preprocessing import load_data_preprocessed
 import tensorflow as tf
 from tensorflow.keras.layers import Dense #type: ignore
 from tensorflow.keras.models import Sequential #type: ignore
@@ -93,3 +95,80 @@ def create_neural_network(hp):
 
     # Return the model
     return model
+
+def create_ensemble_models():
+
+    # Step 1: Load data
+    X_train, X_test, y_train, y_test = load_data_preprocessed(
+        subset_size=7000,
+        test_size=0.20,
+        encoding=True,
+        encoding_type='one_hot_encoding'
+    )
+    
+    # Model 1: Logistic Regression
+    logreg = LogisticRegression(
+        C=0.01,
+        max_iter=2000,
+        class_weight='balanced',
+        random_state=42
+    )
+    logreg.fit(X_train, y_train)
+    
+    # Model 2: Decision Tree 
+    decision_tree = DecisionTreeClassifier(
+        max_depth=6,
+        criterion='entropy',
+        min_samples_split=10,
+        min_samples_leaf=1,
+        class_weight='balanced',
+        random_state=42
+    )
+    decision_tree.fit(X_train, y_train)
+    
+    # Model 3: Random Forest
+    rf = RandomForestClassifier(
+        n_estimators=1000,
+        max_depth=10,
+        min_samples_split=10,
+        min_samples_leaf=9,
+        max_features='log2',
+        class_weight='balanced',
+        random_state=42,
+        bootstrap=True,
+        n_jobs=-1
+    )
+    rf.fit(X_train, y_train)
+    
+    # Model 4: XGBoost
+    scale_pos_weight = len(y_train[y_train == 0]) / len(y_train[y_train == 1])
+    xgboost = XGBClassifier(
+        n_estimators=100,
+        max_depth=2,
+        learning_rate=0.2275,
+        subsample=1.0,
+        colsample_bytree=0.7,
+        gamma=2,
+        min_child_weight=1,
+        reg_alpha=0,
+        reg_lambda=1.5,
+        scale_pos_weight=scale_pos_weight,
+        objective="binary:logistic",
+        eval_metric="auc",
+        random_state=42,
+        n_jobs=-1
+    )
+
+    xgboost.fit(X_train, y_train)
+    
+    # Make the dictionary containing all of the models
+    models_dict = {
+        'Logistic Regression': logreg,
+        'Decision Tree': decision_tree,
+        'Random Forest': rf,
+        'XGBoost': xgboost
+    }
+
+    # Return the models
+    return models_dict
+
