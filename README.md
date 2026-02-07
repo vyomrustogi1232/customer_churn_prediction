@@ -40,7 +40,7 @@ To run this project, please follow these steps:
 
 1.  **Clone the Repository (if you haven't already):**
     ```bash
-    git clone https://github.com/your-username/customer_churn_prediction.git
+    git clone https://github.com/vyomrustogi1232/customer_churn_prediction.git
     cd customer_churn_prediction
     ```
 
