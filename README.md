@@ -33,3 +33,43 @@ Ever wonder which customers might leave? This project dives into predicting cust
 The project evaluated several models for customer churn prediction. The best performing individual model was Random Forest with a Test ROC-AUC of 0.8426 and an accuracy of 0.79. The ensemble models also showed competitive performance, with the Stacking Ensemble achieving a Test ROC-AUC (not explicitly provided but inferred from overall performance and F1) and an accuracy of 0.7521, and the Voting Ensemble (Equal Weights) achieving an accuracy of 0.7528.
 
 For detailed results and further analysis, please refer to `summary/summary.md`.
+
+## How to Run the Project
+
+To run this project, please follow these steps:
+
+1.  **Clone the Repository (if you haven't already):**
+    ```bash
+    git clone https://github.com/your-username/customer_churn_prediction.git
+    cd customer_churn_prediction
+    ```
+
+2.  **Create a Virtual Environment:**
+    It's recommended to use a virtual environment to manage project dependencies.
+    ```bash
+    python -m venv venv
+    ```
+
+3.  **Activate the Virtual Environment:**
+    *   **On Windows:**
+        ```bash
+        .\venv\Scripts\activate
+        ```
+    *   **On macOS/Linux:**
+        ```bash
+        source venv/bin/activate
+        ```
+
+4.  **Install Dependencies:**
+    Once the virtual environment is activated, install the required packages:
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+5.  **Run the Main Script:**
+    After installing dependencies, you can run the main script to train and evaluate the models:
+    ```bash
+    python main.py
+    ```
+
+This will execute the model training, hyperparameter tuning, and evaluation as defined in `main.py`. Output and results will be printed to the console.
